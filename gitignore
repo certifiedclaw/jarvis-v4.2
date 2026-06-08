@@ -1,0 +1,46 @@
+# ── Secrets — NEVER commit these ─────────────────────────────────────────
+.env
+*.env
+.env.*
+!.env.example          # the example template IS committed
+
+# ── Runtime data (regenerated automatically) ──────────────────────────────
+data/
+logs/
+
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ──────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env/        # venv named .env (different from .env file above)
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Test / coverage artefacts ─────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# ── Plugins (user's own plugins stay local) ───────────────────────────────
+plugins/
+!plugins/.gitkeep

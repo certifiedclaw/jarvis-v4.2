@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-dim: #1f6feb;
+      --text: #e6edf3;
+      --text-dim: #8b949e;
+      --danger: #f85149;
+      --success: #3fb950;
+      --user-bubble: #1f6feb22;
+      --jarvis-bubble: #161b22;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: background 0.3s;
+    }
+    .status-dot.online { background: var(--success); }
+    .status-dot.error  { background: var(--danger); }
+
+    .status-label {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Chat area ── */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 820px;
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.jarvis { align-self: flex-start; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .message.user .avatar   { background: var(--accent-dim); color: #fff; }
+    .message.jarvis .avatar { background: var(--surface2); color: var(--accent); border: 1px solid var(--border); }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 100%;
+      word-break: break-word;
+    }
+    .message.user .bubble {
+      background: var(--user-bubble);
+      border: 1px solid var(--accent-dim);
+      border-radius: 12px 4px 12px 12px;
+    }
+    .message.jarvis .bubble {
+      background: var(--jarvis-bubble);
+      border: 1px solid var(--border);
+      border-radius: 4px 12px 12px 12px;
+    }
+
+    /* inline code */
+    .bubble code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+
+    /* tool step indicator */
+    .tool-step {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      padding: 4px 8px;
+      background: var(--surface2);
+      border-left: 2px solid var(--accent-dim);
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 6px;
+    }
+
+    /* typing cursor */
+    .cursor::after {
+      content: '▋';
+      animation: blink 0.7s step-end infinite;
+      color: var(--accent);
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Input bar ── */
+    #input-bar {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    #msg-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: var(--font);
+      resize: none;
+      outline: none;
+      min-height: 44px;
+      max-height: 160px;
+      transition: border-color 0.15s;
+    }
+    #msg-input:focus { border-color: var(--accent); }
+    #msg-input::placeholder { color: var(--text-dim); }
+
+    #send-btn {
+      background: var(--accent-dim);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 18px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    #send-btn:hover  { background: var(--accent); }
+    #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── API key modal ── */
+    #key-modal {
+      position: fixed; inset: 0;
+      background: #000a;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    #key-modal.hidden { display: none; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-box h2 { font-size: 16px; font-weight: 600; }
+    .modal-box p  { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+    .modal-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: var(--mono);
+      outline: none;
+      width: 100%;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+
+    .modal-btn {
+      background: var(--accent-dim);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .modal-btn:hover { background: var(--accent); }
+
+    /* scrollbar */
+    #chat::-webkit-scrollbar { width: 6px; }
+    #chat::-webkit-scrollbar-track { background: transparent; }
+    #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- API Key modal (shown if server responds 401) -->
+<div id="key-modal">
+  <div class="modal-box">
+    <h2>🔑 API Key Required</h2>
+    <p>This JARVIS instance is protected. Enter your <code>JARVIS_API_KEY</code> to continue.</p>
+    <input id="key-input" class="modal-input" type="password" placeholder="Paste your API key…" />
+    <button class="modal-btn" onclick="saveKey()">Connect</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">⬡ JARVIS</div>
+  <div class="status-dot" id="dot"></div>
+  <div class="status-label" id="status-label">Connecting…</div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="exportChat()">⬇ Export</button>
+    <button class="btn-icon" onclick="clearChat()">🗑 Clear</button>
+    <button class="btn-icon" onclick="showKeyModal()">🔑 Key</button>
+  </div>
+</header>
+
+<!-- Chat -->
+<div id="chat"></div>
+
+<!-- Input -->
+<div id="input-bar">
+  <textarea id="msg-input" rows="1" placeholder="Ask JARVIS anything…"></textarea>
+  <button id="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<script>
+  const API_BASE = window.location.origin;   // same host as this file is served from
+  let apiKey = localStorage.getItem('jarvis_api_key') || '';
+  let isStreaming = false;
+
+  // ── Startup ────────────────────────────────────────────────────────────
+
+  async function init() {
+    if (!apiKey) { showKeyModal(); return; }
+    await checkStatus();
+  }
+
+  async function checkStatus() {
+    try {
+      const r = await apiFetch('/status');
+      if (r.status === 401) { showKeyModal(); return; }
+      const data = await r.json();
+      setStatus(data.llm_connected ? 'online' : 'error',
+                data.llm_connected ? 'Connected' : 'LLM offline');
+      document.getElementById('key-modal').classList.add('hidden');
+    } catch {
+      setStatus('error', 'Cannot reach server');
+    }
+  }
+
+  function setStatus(cls, label) {
+    const dot = document.getElementById('dot');
+    dot.className = 'status-dot ' + cls;
+    document.getElementById('status-label').textContent = label;
+  }
+
+  // ── API helpers ────────────────────────────────────────────────────────
+
+  function apiFetch(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+    if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+    return fetch(API_BASE + path, { ...opts, headers });
+  }
+
+  // ── Send message ───────────────────────────────────────────────────────
+
+  async function sendMessage() {
+    const input = document.getElementById('msg-input');
+    const text = input.value.trim();
+    if (!text || isStreaming) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    appendMessage('user', text);
+
+    const jarvisEl = appendMessage('jarvis', '');
+    const bubble = jarvisEl.querySelector('.bubble');
+    bubble.classList.add('cursor');
+    isStreaming = true;
+    document.getElementById('send-btn').disabled = true;
+
+    try {
+      const r = await apiFetch('/chat/stream', {
+        method: 'POST',
+        body: JSON.stringify({ message: text, stream: true }),
+      });
+
+      if (!r.ok) { bubble.textContent = '⚠️ Server error ' + r.status; return; }
+
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const payload = line.slice(6).trim();
+          if (payload === '[DONE]') break;
+          try {
+            const { token } = JSON.parse(payload);
+            if (token.startsWith('\r')) {
+              // Tool step line — render as a tool indicator
+              const step = token.replace('\r', '').trim();
+              if (step) {
+                const div = document.createElement('div');
+                div.className = 'tool-step';
+                div.textContent = step;
+                bubble.appendChild(div);
+              }
+            } else {
+              // Regular text token
+              let textNode = bubble.lastChild;
+              if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+                textNode = document.createTextNode('');
+                bubble.appendChild(textNode);
+              }
+              textNode.textContent += token;
+            }
+            scrollToBottom();
+          } catch { /* ignore parse errors */ }
+        }
+      }
+    } catch (e) {
+      bubble.textContent = '⚠️ ' + e.message;
+    } finally {
+      bubble.classList.remove('cursor');
+      isStreaming = false;
+      document.getElementById('send-btn').disabled = false;
+      scrollToBottom();
+    }
+  }
+
+  // ── DOM helpers ────────────────────────────────────────────────────────
+
+  function appendMessage(role, text) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'message ' + role;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? 'U' : 'J';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (text) bubble.textContent = text;
+
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    chat.appendChild(div);
+    scrollToBottom();
+    return div;
+  }
+
+  function scrollToBottom() {
+    const chat = document.getElementById('chat');
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // ── Actions ────────────────────────────────────────────────────────────
+
+  async function clearChat() {
+    if (!confirm('Clear conversation history?')) return;
+    await apiFetch('/clear', { method: 'POST' });
+    document.getElementById('chat').innerHTML = '';
+  }
+
+  function exportChat() {
+    const messages = [...document.querySelectorAll('.message')].map(m => {
+      const role = m.classList.contains('user') ? 'User' : 'JARVIS';
+      const text = m.querySelector('.bubble').textContent.trim();
+      return `**${role}:** ${text}`;
+    }).join('\n\n');
+
+    const blob = new Blob([messages], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `jarvis-chat-${new Date().toISOString().slice(0,10)}.md`;
+    a.click();
+  }
+
+  function showKeyModal() {
+    document.getElementById('key-modal').classList.remove('hidden');
+  }
+
+  function saveKey() {
+    const val = document.getElementById('key-input').value.trim();
+    if (!val) return;
+    apiKey = val;
+    localStorage.setItem('jarvis_api_key', val);
+    checkStatus();
+  }
+
+  // ── Keyboard shortcuts ─────────────────────────────────────────────────
+
+  document.getElementById('msg-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+    // auto-resize textarea
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(e.target.scrollHeight, 160) + 'px';
+  });
+
+  // Kick off
+  init();
+</script>
+</body>
+</html>

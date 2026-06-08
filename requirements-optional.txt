@@ -1,0 +1,47 @@
+# requirements-optional.txt — JARVIS v4.1 Optional Dependencies
+#
+# Everything here is genuinely optional — JARVIS runs fine without any of it.
+# Install only the groups you need:
+#
+#   Voice:        pip install pyttsx3 vosk sounddevice SpeechRecognition
+#   API server:   pip install fastapi "uvicorn[standard]"
+#   Hot-reload:   pip install watchdog
+#   Doc extras:   pip install python-docx openpyxl pytesseract
+#   OSINT extras: pip install shodan
+#
+# Or install everything at once:
+#   pip install pyttsx3 vosk sounddevice SpeechRecognition fastapi "uvicorn[standard]" watchdog python-docx openpyxl
+#
+# NOTE: do NOT use  pip install -r requirements-optional.txt --extra voice
+# --extra is a Poetry/uv flag, not a pip flag. Just uncomment below and run:
+#   pip install -r requirements-optional.txt
+
+# ── Voice (wake-word detection + TTS) ────────────────────────────────────
+# Uncomment to enable:
+# pyttsx3>=2.90
+# SpeechRecognition>=3.10.0
+# vosk>=0.3.45
+# sounddevice>=0.4.6
+# pyaudio>=0.2.14     # Windows: run  pip install pipwin  then  pipwin install pyaudio
+
+# ── REST / streaming API server ───────────────────────────────────────────
+# Uncomment to enable:
+# fastapi>=0.111.0
+# uvicorn[standard]>=0.29.0
+
+# ── Plugin hot-reload watcher ─────────────────────────────────────────────
+# Uncomment to enable:
+# watchdog>=4.0.0
+
+# ── Document extras ───────────────────────────────────────────────────────
+# Uncomment to enable:
+# python-docx>=1.1.0   # Word .docx support
+# openpyxl>=3.1.2      # Excel .xlsx support
+# pytesseract>=0.3.10  # OCR — also needs Tesseract binary on PATH:
+#                      #   Windows: https://github.com/UB-Mannheim/tesseract/wiki
+#                      #   Linux:   sudo apt install tesseract-ocr
+#                      #   macOS:   brew install tesseract
+
+# ── OSINT extras ─────────────────────────────────────────────────────────
+# Uncomment to enable:
+# shodan>=1.31.0       # enhanced ip_osint — requires SHODAN_API_KEY in .env

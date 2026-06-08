@@ -1,0 +1,44 @@
+# requirements.txt — JARVIS v4.1 Core Dependencies
+#
+# Install with:  pip install -r requirements.txt
+#
+# Version ranges are intentionally loose on the upper bound so JARVIS
+# coexists with other packages in the same environment (open-webui,
+# langsmith, etc.) without forcing downgrades.
+
+# ── Config & environment ──────────────────────────────────────────────────
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# ── HTTP ──────────────────────────────────────────────────────────────────
+requests>=2.31.0
+
+# ── UI ────────────────────────────────────────────────────────────────────
+PySide6>=6.6.0
+
+# ── Memory / embeddings ───────────────────────────────────────────────────
+sentence-transformers>=2.7.0
+
+# ── Documents ─────────────────────────────────────────────────────────────
+PyMuPDF>=1.23.0         # fitz — PDF tools
+
+# ── Screenshots ───────────────────────────────────────────────────────────
+mss>=9.0.1
+Pillow>=10.0.0          # open-webui may require a specific version; pip will keep the higher one
+
+# ── Browser CDP ───────────────────────────────────────────────────────────
+websockets>=12.0        # langsmith requires >=15; pip will satisfy both
+
+# ── System utilities ──────────────────────────────────────────────────────
+psutil>=5.9.0           # open-webui may pin a higher version; that's fine
+pyperclip>=1.8.2
+
+# ── Global hotkey ─────────────────────────────────────────────────────────
+keyboard>=0.13.5
+
+# ── Web scraping ──────────────────────────────────────────────────────────
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+
+# ── Testing ───────────────────────────────────────────────────────────────
+pytest>=8.0.0
